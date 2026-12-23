@@ -138,10 +138,10 @@ fn pausable_player(bus_name: &str) -> bool {
         return false;
     };
     // playerctld forwards to the real players, which are paused directly;
-    // going through it too would pause one of them twice. ZapFast does not
-    // publish MPRIS today, but must never pause itself if it starts to.
+    // going through it too would pause one of them twice. Neither app should
+    // pause the other when ZapFast and ZapFast2 run side by side.
     let app = player.split('.').next().unwrap_or_default();
-    !player.is_empty() && app != "playerctld" && app != "zapfast"
+    !player.is_empty() && app != "playerctld" && app != "zapfast" && app != "zapfast2"
 }
 
 #[cfg(target_os = "linux")]
@@ -408,6 +408,10 @@ mod tests {
         assert!(!pausable_player("org.mpris.MediaPlayer2.zapfast"));
         assert!(!pausable_player(
             "org.mpris.MediaPlayer2.zapfast.instance42"
+        ));
+        assert!(!pausable_player("org.mpris.MediaPlayer2.zapfast2"));
+        assert!(!pausable_player(
+            "org.mpris.MediaPlayer2.zapfast2.instance42"
         ));
         assert!(!pausable_player("org.mpris.MediaPlayer2."));
         assert!(!pausable_player("org.freedesktop.Notifications"));

@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 use zeroize::Zeroizing;
 
 const HEADER: &[u8; 16] = b"SQLite format 3\0";
+const KEYRING_SERVICE: &str = "rocks.zapfast2.ZapFast2";
 
 fn plaintext(path: &Path) -> Result<bool> {
     let mut file = match fs::File::open(path) {
@@ -29,7 +30,7 @@ pub(super) fn key_for(path: &Path) -> Result<Zeroizing<[u8; 32]>> {
     fs::create_dir_all(parent)?;
     let store = platform_store()?;
     let entry = store
-        .build("rocks.zapfast.ZapFast", &identity_for(parent)?, None)
+        .build(KEYRING_SERVICE, &identity_for(parent)?, None)
         .map_err(keyring_error)
         .context("The OS keyring could not open ZapFast's archive key")?;
     key_from_entry(path, &entry)
@@ -62,7 +63,7 @@ fn copy_archive_key_in(
         return Ok(());
     }
     let old_entry = store
-        .build("rocks.zapfast.ZapFast", &identity_for(old_parent)?, None)
+        .build(KEYRING_SERVICE, &identity_for(old_parent)?, None)
         .map_err(keyring_error)
         .context("The OS keyring could not open ZapFast's archive key")?;
     let key = match old_entry.get_secret() {
@@ -87,7 +88,7 @@ fn copy_archive_key_in(
         }
     };
     let new_entry = store
-        .build("rocks.zapfast.ZapFast", &identity_for(new_parent)?, None)
+        .build(KEYRING_SERVICE, &identity_for(new_parent)?, None)
         .map_err(keyring_error)
         .context("The OS keyring could not open ZapFast's archive key")?;
     new_entry
@@ -112,7 +113,7 @@ fn copy_archive_key_in(
 /// such as a removed account's. Never call it while the archive exists.
 pub fn forget_archive_key(identity: &str) -> Result<()> {
     let entry = platform_store()?
-        .build("rocks.zapfast.ZapFast", identity, None)
+        .build(KEYRING_SERVICE, identity, None)
         .map_err(keyring_error)?;
     match entry.delete_credential() {
         Ok(()) | Err(keyring_core::Error::NoEntry) => Ok(()),

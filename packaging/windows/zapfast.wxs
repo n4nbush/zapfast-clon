@@ -167,7 +167,7 @@
           Description="WhatsApp, native and fast"
           Target="[#ZapFastExe]" WorkingDirectory="INSTALLFOLDER">
           <!-- Ties notifications and the taskbar to this shortcut. -->
-          <ShortcutProperty Key="System.AppUserModel.ID" Value="me.paolino.zapfast" />
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="me.paolino.zapfast2" />
         </Shortcut>
         <!-- The shortcuts from before the rename. -->
         <RemoveFile Id="LegacyStartMenuShortcut" Name="FastsApp.lnk" On="install" />
@@ -177,7 +177,7 @@
       <Component Id="DesktopShortcut" Guid="{2035F90C-2AC1-4A8B-8978-49E37F53C499}" Directory="DesktopFolder" Condition="DESKTOPSHORTCUT">
         <Shortcut Id="DesktopZapFastShortcut" Name="ZapFast"
           Target="[#ZapFastExe]" WorkingDirectory="INSTALLFOLDER">
-          <ShortcutProperty Key="System.AppUserModel.ID" Value="me.paolino.zapfast" />
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="me.paolino.zapfast2" />
         </Shortcut>
         <RemoveFile Id="LegacyDesktopShortcut" Name="FastsApp.lnk" On="install" />
         <RegistryValue Root="HKCU" Key="Software\ZapFast"

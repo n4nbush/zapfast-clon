@@ -1,12 +1,12 @@
 [package]
-name = "zapfast"
+name = "zapfast2"
 version = "0.22.2"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT"
-description = "A native WhatsApp client built with Rust and egui"
+description = "ZapFast2, a native WhatsApp client built with Rust and egui"
 homepage = "https://zapfast.rocks"
-repository = "https://github.com/crmne/zapfast"
+repository = "https://github.com/n4nbush/zapfast-clon"
 keywords = ["whatsapp", "chat", "egui", "messaging"]
 categories = ["gui"]
 
@@ -15,7 +15,7 @@ name = "zapfast"
 path = "src/lib.rs"
 
 [[bin]]
-name = "zapfast"
+name = "zapfast2"
 path = "src/main.rs"
 
 [dependencies]

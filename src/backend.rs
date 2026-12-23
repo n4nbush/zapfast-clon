@@ -1981,7 +1981,7 @@ impl Backend {
         let (event_tx, event_rx) = std::sync::mpsc::channel();
         let runtime = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .thread_name("zapfast-runtime")
+            .thread_name("zapfast2-runtime")
             .enable_all()
             .build()
             .expect("unable to start the async runtime");

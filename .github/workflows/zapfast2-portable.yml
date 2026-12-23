@@ -1,0 +1,66 @@
+name: ZapFast2 portable release
+
+on:
+  push:
+    tags: ["zapfast2-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-portable:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Require the commit on main
+        shell: bash
+        run: |
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main; then
+            echo "ZapFast2 releases must point to a commit on origin/main." >&2
+            exit 1
+          fi
+          if [[ "$GITHUB_REF_NAME" == zapfast2-v* ]]; then
+            version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+            test "$GITHUB_REF_NAME" = "zapfast2-v$version"
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - name: Build Windows executable
+        run: cargo build --locked --release --bin zapfast2 --target x86_64-pc-windows-msvc
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+      - name: Assemble portable ZIP
+        id: package
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"$' | Select-Object -First 1).Matches.Groups[1].Value
+          $payload = Join-Path $PWD "dist\zapfast2-portable"
+          New-Item -ItemType Directory -Force $payload | Out-Null
+          Copy-Item "target\x86_64-pc-windows-msvc\release\zapfast2.exe", `
+            "README.md", "LICENSE", "THIRD-PARTY-NOTICES.md", `
+            "packaging\zapfast2-portable.txt" $payload
+          $zip = "dist\zapfast2-v$version-windows-x86_64-portable.zip"
+          Compress-Archive -Path "$payload\*" -DestinationPath $zip -CompressionLevel Optimal
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7
+        with:
+          name: zapfast2-windows-x86_64-portable
+          path: ${{ steps.package.outputs.zip }}
+          if-no-files-found: error
+      - name: Publish GitHub release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$env:GITHUB_REF_NAME" "${{ steps.package.outputs.zip }}"
+          --verify-tag
+          --title "ZapFast2 ${{ steps.package.outputs.version }} for Windows"
+          --notes "Windows x64 portable build. Extract the ZIP and run zapfast2.exe. No administrator rights or installer are needed. ZapFast2 keeps its data in separate per-user directories from ZapFast."

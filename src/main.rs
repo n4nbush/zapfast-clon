@@ -12,7 +12,7 @@ mod windows_input;
 
 /// A fast, native WhatsApp client.
 #[derive(Debug, Parser)]
-#[command(name = "zapfast", version, about)]
+#[command(name = "zapfast2", version, about)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Control>,
@@ -264,12 +264,12 @@ fn run() -> eframe::Result<()> {
             single_instance::Outcome::Surfaced
                 if cli.start_hidden && target.is_none() && invite.is_none() =>
             {
-                eprintln!("ZapFast is already running");
+                eprintln!("ZapFast2 is already running");
                 return Ok(());
             }
             single_instance::Outcome::Surfaced => {
                 eprintln!(
-                    "ZapFast or FastsApp is already running; asked it to {}",
+                    "ZapFast2 is already running; asked it to {}",
                     if target.is_some() {
                         "open the chat"
                     } else if invite.is_some() {
@@ -282,20 +282,19 @@ fn run() -> eframe::Result<()> {
             }
             single_instance::Outcome::Outdated => {
                 eprintln!(
-                    "ZapFast is already running, but that copy is too old to open the link; \
+                    "ZapFast2 is already running, but that copy is too old to open the link; \
                      asked it to show its window instead. Quit it and try again to open the link."
                 );
                 return Ok(());
             }
             single_instance::Outcome::Unanswered => {
-                eprintln!("ZapFast is already running but did not answer");
+                eprintln!("ZapFast2 is already running but did not answer");
                 return Ok(());
             }
         }
     };
     let default_filter = default_log_filter(cli.verbose);
-    // A demo must not create empty ZapFast directories that would prevent a
-    // later real launch from adopting the existing FastsApp session.
+    // A demo must not create empty ZapFast2 directories used by real runs.
     let demo_root = demo.then(|| {
         std::env::temp_dir().join(format!(
             "zapfast-demo-{}-{}",
@@ -309,15 +308,11 @@ fn run() -> eframe::Result<()> {
     };
     // A demo's folders are throwaway; remove them when the run returns.
     let _demo_root = demo_root.map(RemoveOnDrop);
-    if !demo {
-        dirs.adopt_previous_names()
-            .map_err(|error| eframe::Error::AppCreation(error.into()))?;
-    }
     // Do not open logs, settings, or either database unless their parent
     // directories have been created and secured successfully.
     dirs.ensure()
         .map_err(|error| eframe::Error::AppCreation(error.into()))?;
-    let logging = fastframe_log::Logging::new("zapfast", env!("CARGO_PKG_VERSION"))
+    let logging = fastframe_log::Logging::new("zapfast2", env!("CARGO_PKG_VERSION"))
         .filter(default_filter)
         .panic_log(dirs.panic_log())
         .redact(redact_protocol);
@@ -337,11 +332,11 @@ fn run() -> eframe::Result<()> {
         log::error!("could not move the linked account into its folder: {error}");
         return Err(eframe::Error::AppCreation(error.into()));
     }
-    // The name and icon volume mixers show for every sound ZapFast plays or records; set before
+    // The name and icon volume mixers show for every sound ZapFast2 plays or records; set before
     // anything opens or lists a device.
     let _ = fastframe_audio::set_app_info(fastframe_audio::AppInfo {
-        name: "ZapFast".into(),
-        icon: Some("zapfast".into()),
+        name: "ZapFast2".into(),
+        icon: Some("zapfast2".into()),
     });
     let settings = settings::Settings::load(&dirs.settings_file());
     zapfast::util::prepare_phone_formats();
@@ -681,11 +676,11 @@ fn native_options(
 ) -> eframe::NativeOptions {
     let default_size = demo_size_arg().unwrap_or([1180.0, 780.0]);
     let viewport = egui::ViewportBuilder::default()
-        .with_title(if demo { "ZapFast Demo" } else { "ZapFast" })
+        .with_title(if demo { "ZapFast2 Demo" } else { "ZapFast2" })
         .with_app_id(if demo {
             "zapfast-demo".to_owned()
         } else {
-            fastframe_desktop::desktop_entry("zapfast")
+            fastframe_desktop::desktop_entry("zapfast2")
         });
     // The remembered size and position, from the settings, over the default
     // size. Demo runs keep their fixed screenshot size.
@@ -1197,7 +1192,7 @@ mod startup_failure_tests {
 
     #[test]
     fn a_graphics_failure_names_the_driver_requirement_and_the_details() {
-        let log = std::path::Path::new("C:/zapfast/zapfast.log");
+        let log = std::path::Path::new("C:/zapfast2/zapfast2.log");
         let text = startup_failure_text(
             ENGLISH,
             true,
@@ -1216,7 +1211,7 @@ mod startup_failure_tests {
             ENGLISH,
             false,
             "The directory is not writable",
-            std::path::Path::new("zapfast.log"),
+            std::path::Path::new("zapfast2.log"),
         );
         assert!(text.starts_with("ZapFast could not start."));
         assert!(!text.contains("OpenGL"));
@@ -1231,10 +1226,10 @@ mod startup_failure_tests {
             ENGLISH,
             false,
             "could not read {log}",
-            std::path::Path::new("zapfast.log"),
+            std::path::Path::new("zapfast2.log"),
         );
         assert!(text.contains("Details: could not read {log}"));
-        assert_eq!(text.matches("zapfast.log").count(), 1);
+        assert_eq!(text.matches("zapfast2.log").count(), 1);
     }
 
     /// The log's path is shown as it came too, even when a folder of it
@@ -1245,10 +1240,10 @@ mod startup_failure_tests {
             ENGLISH,
             false,
             "The directory is not writable",
-            std::path::Path::new("C:/Users/{details}/zapfast.log"),
+            std::path::Path::new("C:/Users/{details}/zapfast2.log"),
         );
         assert!(
-            text.contains("The log may say more: C:/Users/{details}/zapfast.log"),
+            text.contains("The log may say more: C:/Users/{details}/zapfast2.log"),
             "{text}"
         );
         assert_eq!(text.matches("The directory is not writable").count(), 1);

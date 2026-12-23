@@ -1,0 +1,5 @@
+ZapFast2 Windows x64 portable package.
+
+Extract the ZIP and run zapfast2.exe. No administrator rights or installer
+are needed. ZapFast2 keeps its settings, session, archive, and cache in its
+own per-user directories, separate from ZapFast.
